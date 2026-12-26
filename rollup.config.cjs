@@ -1,14 +1,13 @@
 const { readFileSync } = require('fs');
 const esbuild = require('rollup-plugin-esbuild').default;
-const typescript = require('@rollup/plugin-typescript');
 const json = require('@rollup/plugin-json');
 const resolve = require('@rollup/plugin-node-resolve');
 const commonjs = require('@rollup/plugin-commonjs');
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf8'));
 
-// Single public entry point. Each gets a CJS (.js) and ESM (.mjs) bundle plus a
-// matching `.d.ts`, mirroring the `exports` map in package.json.
+// Single public entry point. Each gets a CJS (.js) and ESM (.mjs) bundle,
+// mirroring the `exports` map in package.json. The build script's `tsc` writes the `.d.ts` files.
 const entries = ['index'];
 
 const external = [...Object.keys(pkg.dependencies || {}), ...Object.keys(pkg.peerDependencies || {})];
@@ -23,30 +22,6 @@ const codePlugins = () => [
     sourceMap: true,
   }),
 ];
-
-// Single declaration pass for the whole src tree.
-const declarationConfig = {
-  input: 'src/index.ts',
-  output: {
-    dir: 'dist',
-    format: 'es',
-    sourcemap: true,
-  },
-  external,
-  plugins: [
-    typescript({
-      tsconfig: './tsconfig.json',
-      declaration: true,
-      declarationDir: './dist',
-      emitDeclarationOnly: true,
-      rootDir: './src',
-      exclude: ['**/*.test.ts', '**/*.spec.ts', '__tests__/**/*'],
-      compilerOptions: {
-        module: 'esnext',
-      },
-    }),
-  ],
-};
 
 const bundles = entries.flatMap((name) => [
   {
@@ -72,4 +47,4 @@ const bundles = entries.flatMap((name) => [
   },
 ]);
 
-module.exports = [...bundles, declarationConfig];
+module.exports = bundles;

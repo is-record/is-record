@@ -9,4 +9,4 @@ __tests__
 scripts
 .github
 .idea
-.husky
+lefthook.yml

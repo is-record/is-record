@@ -65,9 +65,10 @@ scripts/           # variants, sync-repos, release-local, ship, stamp-version
 ## Tooling
 
 - **Runtime/build:** Bun + Rollup (`rollup.config.cjs`) → dual CJS (`.js`) + ESM
-  (`.mjs`) + a single `.d.ts` pass. Single public entry (`src/index.ts`).
+  (`.mjs`); `tsc` writes the `.d.ts` files. Single public entry (`src/index.ts`).
 - **Lint/format:** Biome. **Typecheck:** `tsc` (strict) over `src` and tests.
 - **Tests:** `bun test` in `__tests__/`.
+- **Hooks:** lefthook (`lefthook.yml`), turned on by `bun install`: secret scan, Biome, typecheck.
 
 Commands:
 
@@ -98,8 +99,8 @@ the other two are name-transformed snapshots (`scripts/variants.mjs`).
   - `bun run sync` — push clean variants to all repos (`--only <pkg>`, `--branch`,
     `--dry-run` supported).
 
-Commit messages drive versioning (Angular preset): `feat:` → minor, `fix:` /
-`perf:` → patch, `BREAKING CHANGE:` → major. `docs/chore/test/ci` don't release.
+Commit messages drive versioning (`conventionalcommits` preset): `feat:` → minor,
+`fix:` / `perf:` → patch, `feat!:` or a `BREAKING CHANGE:` footer → major. `docs/chore/test/ci` don't release.
 
 Never hardcode a sibling name (`isrecord`/`isguard`) in the source tree — the
 transform only rewrites the `is-record` slug, so siblings stay clean.

@@ -1,0 +1,15 @@
+# The checks before every commit, in order; the first failure stops it. `bun install` turns them on.
+# By hand: bunx lefthook run pre-commit
+pre-commit:
+  piped: true
+  jobs:
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+      fail_text: 'unstage a real secret and rotate it; allowlist a value that is not a secret, narrowly, in .gitleaks.toml. gitleaks missing: brew install gitleaks'
+    - name: lint and format
+      glob: '*.{js,ts,jsx,tsx}'
+      run: bunx biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    - name: typecheck
+      glob: '*.{js,ts,jsx,tsx,json}'
+      run: bun run typecheck
